@@ -1,5 +1,6 @@
 import { Game } from "../main.js";
 import { TetiTimeout } from "../movement/tetitimers.js";
+import { placementEndReason, spawnPose } from "./piece-rules.js";
 
 export class LockPiece {
     divLockTimer = document.getElementById("lockTimer");
@@ -29,6 +30,7 @@ export class LockPiece {
     }
 
     scheduleLock() {
+        if (Game.placementMode) return;
         const LockMoves =
             Game.settings.game.maxLockMovements == 0
                 ? Infinity
@@ -86,18 +88,19 @@ export class LockPiece {
         Game.mechanics.locking.clearLockDelay();
         if (Game.gravityTimer) Game.gravityTimer.stopAuto()
         const cleared = Game.mechanics.clear.clearLines(lockCoords);
-        Game.endGame( // check stopped overlap next
-            Game.mechanics.checkDeath(
-                Game.board.getMinos("S"),
-                Game.board.getMinos("NP")
-            )
-        );
-        Game.endGame( // check lockout
-            Game.mechanics.checkDeath(
-                lockCoords,
-                Game.board.getMinos("NP")
-            )
-        );
+        if (Game.placementMode) {
+            const next = spawnPose(Game.bag.getFirstN(1)[0], Game.settings.game.kicktable);
+            const settledCellAt = (x, y) => {
+                if (!Game.board.checkMino([x, y], "S")) return null;
+                return Game.board.checkMino([x, y], "G") ? "G" : "occupied";
+            };
+            const reason = placementEndReason(lockCoords, next, settledCellAt, Game.settings.game.allowLockout);
+            if (reason) Game.endGame(reason);
+        } else {
+            const nextCoords = Game.board.getMinos("NP");
+            Game.endGame(Game.mechanics.checkDeath(Game.board.getMinos("S"), nextCoords));
+            Game.endGame(Game.mechanics.checkDeath(lockCoords, nextCoords));
+        }
         Game.stats.pieceCount++;
         Game.hold.occured = false;
         Game.mechanics.isTspin = false;
@@ -112,15 +115,18 @@ export class LockPiece {
         Game.renderer.renderDanger();
 
         const isPC = Game.board.getMinos("S").length == 0;
-        const doNewPuzzle = isPC && Game.settings.game.gamemode === 'puzzle';
-        const delay = doNewPuzzle ? 500 : (cleared > 0) ? Game.settings.game.clearDelay : 0;
+        const doNewPuzzle = !Game.placementMode && isPC && Game.settings.game.gamemode === 'puzzle';
+        let delay = 0;
+        if (!Game.placementMode && cleared > 0) delay = Game.settings.game.clearDelay;
+        if (doNewPuzzle) delay = 500;
 
         const onClear = () => {
             if (doNewPuzzle) {
                 Game.animations.resetAnimation();
-            } else {
+            } else if (!Game.placementMode || !Game.ended) {
                 Game.mechanics.spawnPiece(Game.bag.cycleNext());
             }
+            if (Game.placementMode && Game.ended) return;
             Game.history.save();
             this.clearDelay = null;
         }

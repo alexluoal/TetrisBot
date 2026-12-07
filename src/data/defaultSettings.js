@@ -19,7 +19,7 @@ export const DEFAULT_SETTINGS = {
         "skin":"tetrio",
         "actionText": true,
         "showIndicators": true,
-        "pauseNoFocus": true
+        "pauseNoFocus": false
     },
     "game": {
         "gravitySpeed": 950,

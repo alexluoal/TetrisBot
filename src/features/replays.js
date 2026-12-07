@@ -17,7 +17,7 @@ export class Replay {
 
     stop() {
         this.state = "idle";
-        Game.menuactions.loadSettings();
+        if (!Game.placementMode) Game.menuactions.loadSettings();
     }
 
     togglePause() {
@@ -71,9 +71,10 @@ export class Replay {
                 version: Game.version,
                 fps,
                 seed: Game.bag.genseed,
+                placementMode: Game.placementMode,
             },
             handling: Game.settings.handling,
-            settings: Game.settings.game,
+            settings: { ...Game.settings.game, randomiser: Game.bag.type },
         };
         return JSON.stringify(replay);
     }
@@ -99,7 +100,7 @@ export class Replay {
         Game.settings.game = replay.settings;
         Game.pixi.seekBar.visible = true;
 
-        Game.startGame(replay.header.seed);
+        Game.startGame(replay.header.seed, replay.header.placementMode === true, replay.settings.randomiser);
     }
 
     joinEvent(frame, event) {
@@ -142,7 +143,7 @@ export class Replay {
         // start from beginning if going backwards
         if (frame < this.currentFrame) {
             const seed = Game.bag.genseed
-            Game.startGame(seed);
+            Game.startGame(seed, Game.placementMode, Game.bag.type);
             Game.movement.startTimers();
             this.currentFrame = 0;
         }

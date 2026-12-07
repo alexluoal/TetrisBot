@@ -388,7 +388,7 @@ export class PixiRender {
     }
 
     updateAlpha(dt) {
-        if (Game.settings.game.gamemode != 'lookahead') return;
+        if (Game.placementMode || Game.settings.game.gamemode != 'lookahead') return;
         const update = (type, amount) => {
             if (Game.stats.checkInvis()) {
                 if (this[type] <= 0) {

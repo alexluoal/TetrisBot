@@ -1,4 +1,5 @@
 import { GameClass } from "./game.js";
+import { BotAPI } from "./bot-api.js";
 
 const elementSplashScreen = document.getElementById("splashScreen");
 const elementSplashText = document.getElementById("splashText");
@@ -12,6 +13,14 @@ export function clearSplash() {
 
 export const Game = new GameClass();
 await Game.init();
+
+export const Bot = new BotAPI(Game);
+
+Object.defineProperty(window, "TetiBot", {
+    value: Bot,
+    writable: false,
+    configurable: false,
+});
 
 console.log("%cTETI", "color: #cccccc; font-size: 5em; font-weight: 900; background-color: #222222; padding: 0 0.25em; border-radius: 3px;");
 
@@ -60,6 +69,7 @@ window.addEventListener("focus", function () {
 });
 
 window.addEventListener("blur", function () {
+    if (Game.placementMode) return;
     if (Game.settings.display.pauseNoFocus && !Game.modals.open) Game.modals.openModal("settingsPanel");
     if (!Game.settings.display.outoffocus) return
     document.getElementById("nofocus").style.display = "block";

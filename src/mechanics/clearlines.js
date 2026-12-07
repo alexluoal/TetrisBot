@@ -18,7 +18,7 @@ export class ClearLines {
             Game.board.moveMinos(stopped.filter(c => c[1] > row), "DOWN", 1);
         }
 
-        Game.modes.diggerAddGarbage(removedGarbage); // add garbage
+        if (!Game.placementMode) Game.modes.diggerAddGarbage(removedGarbage);
         clearCoords.forEach(([x, y]) => { // stats
             if (clearRows.includes(y)) Game.stats.clearCols[x]++;
         })
@@ -56,9 +56,11 @@ export class ClearLines {
         Game.stats.sent += damage;
 
         // garbage
-        Game.garbage.cancelGarbage(damage)
-        if (Game.stats.combo == -1 && Game.garbage.garbageQueueTotal() > 0) {
-            Game.garbage.sendGarbageQueue();
+        if (!Game.placementMode) {
+            Game.garbage.cancelGarbage(damage);
+            if (Game.stats.combo == -1 && Game.garbage.garbageQueueTotal() > 0) {
+                Game.garbage.sendGarbageQueue();
+            }
         }
 
         // zenith

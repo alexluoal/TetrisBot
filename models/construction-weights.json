@@ -1,0 +1,243 @@
+{
+  "version": 1,
+  "weights": {
+    "completed": 10,
+    "progress": 1,
+    "height": 2,
+    "balance": 5,
+    "roughness": 2,
+    "holes": 30,
+    "overhang": 20,
+    "center": 0.5
+  },
+  "config": {
+    "agent": "beam",
+    "targetHeight": 4,
+    "maxPieces": 30,
+    "depth": 2,
+    "beamWidth": 10,
+    "randomiser": "14-bag",
+    "objectiveVersion": 2,
+    "populationSize": 7,
+    "generations": 5,
+    "games": 14,
+    "validationGames": 16,
+    "validationOffset": 54,
+    "eliteCount": 3,
+    "mutationRate": 0.2,
+    "mutationStdDev": 0.35,
+    "gaSeed": 467
+  },
+  "training": {
+    "seeds": [
+      7848869,
+      919438816,
+      1863340347,
+      407187828,
+      1722925854,
+      545332030,
+      2082706461,
+      64043927,
+      496973942,
+      1077140011,
+      205020667,
+      1218580481,
+      130602728,
+      311762262
+    ],
+    "manual": {
+      "fitness": 152.25,
+      "progress": 1,
+      "successes": 14,
+      "topOuts": 0,
+      "games": 14
+    },
+    "learned": {
+      "fitness": 152.25,
+      "progress": 1,
+      "successes": 14,
+      "topOuts": 0,
+      "games": 14
+    }
+  },
+  "validation": {
+    "seeds": [
+      557574669,
+      1686310022,
+      1470850295,
+      896647448,
+      1060907537,
+      116253318,
+      1806880503,
+      674361694,
+      1725785839,
+      1368459691,
+      152167267,
+      1969716539,
+      1565452468,
+      1737470279,
+      180347247,
+      996754412
+    ],
+    "manual": {
+      "fitness": 149.40625000000003,
+      "progress": 1,
+      "successes": 16,
+      "topOuts": 0,
+      "games": 16
+    },
+    "learned": {
+      "fitness": 149.40625000000003,
+      "progress": 1,
+      "successes": 16,
+      "topOuts": 0,
+      "games": 16
+    }
+  },
+  "selection": {
+    "trials": [
+      {
+        "weights": {
+          "completed": 10,
+          "progress": 1,
+          "height": 2,
+          "balance": 5,
+          "roughness": 2,
+          "holes": 30,
+          "overhang": 20,
+          "center": 0.5
+        },
+        "training": {
+          "fitness": 152.25,
+          "progress": 1,
+          "successes": 14,
+          "topOuts": 0,
+          "games": 14
+        },
+        "validation": {
+          "fitness": 149.40625000000003,
+          "progress": 1,
+          "successes": 16,
+          "topOuts": 0,
+          "games": 16
+        }
+      },
+      {
+        "weights": {
+          "completed": 10,
+          "progress": 0.892220593888518,
+          "height": 2,
+          "balance": 5,
+          "roughness": 2.906899614172894,
+          "holes": 30,
+          "overhang": 20,
+          "center": 0.31545501115308605
+        },
+        "training": {
+          "fitness": 153.3095238095238,
+          "progress": 1,
+          "successes": 14,
+          "topOuts": 0,
+          "games": 14
+        },
+        "validation": {
+          "fitness": 138.58333333333334,
+          "progress": 1,
+          "successes": 14,
+          "topOuts": 0,
+          "games": 16
+        }
+      },
+      {
+        "weights": {
+          "completed": 10,
+          "progress": 1,
+          "height": 2,
+          "balance": 5.479062962745759,
+          "roughness": 2.906899614172894,
+          "holes": 30,
+          "overhang": 20,
+          "center": 0.31545501115308605
+        },
+        "training": {
+          "fitness": 153.3095238095238,
+          "progress": 1,
+          "successes": 14,
+          "topOuts": 0,
+          "games": 14
+        },
+        "validation": {
+          "fitness": 138.70833333333334,
+          "progress": 1,
+          "successes": 14,
+          "topOuts": 0,
+          "games": 16
+        }
+      },
+      {
+        "weights": {
+          "completed": 10,
+          "progress": 1,
+          "height": 2,
+          "balance": 5,
+          "roughness": 2.906899614172894,
+          "holes": 30,
+          "overhang": 20,
+          "center": 0.5
+        },
+        "training": {
+          "fitness": 152.72619047619045,
+          "progress": 1,
+          "successes": 14,
+          "topOuts": 0,
+          "games": 14
+        },
+        "validation": {
+          "fitness": 132.48958333333334,
+          "progress": 0.9973958333333333,
+          "successes": 14,
+          "topOuts": 0,
+          "games": 16
+        }
+      }
+    ],
+    "selected": 0
+  },
+  "history": [
+    {
+      "generation": 1,
+      "bestFitness": 152.25,
+      "meanFitness": 138.9778911564626,
+      "successes": 14,
+      "uniqueEvaluated": 7
+    },
+    {
+      "generation": 2,
+      "bestFitness": 153.3095238095238,
+      "meanFitness": 142.11054421768705,
+      "successes": 14,
+      "uniqueEvaluated": 11
+    },
+    {
+      "generation": 3,
+      "bestFitness": 153.3095238095238,
+      "meanFitness": 146.52721088435376,
+      "successes": 14,
+      "uniqueEvaluated": 15
+    },
+    {
+      "generation": 4,
+      "bestFitness": 153.3095238095238,
+      "meanFitness": 151.70068027210883,
+      "successes": 14,
+      "uniqueEvaluated": 19
+    },
+    {
+      "generation": 5,
+      "bestFitness": 153.3095238095238,
+      "meanFitness": 150.74149659863946,
+      "successes": 14,
+      "uniqueEvaluated": 23
+    }
+  ]
+}

@@ -3,6 +3,7 @@ import { TetiInterval } from "../movement/tetitimers.js";
 import { ClearLines } from "./clearlines.js";
 import { LockPiece } from "./locking.js";
 import { PerlinNoise } from "./perlin.js";
+import { cellsFit, spawnPose } from "./piece-rules.js";
 
 export class Mechanics {
     board;
@@ -53,19 +54,21 @@ export class Mechanics {
         Game.renderer.updateHold();
         this.setShadow();
         this.locking.incrementLock();
-        Game.modes.diggerGarbageSet(start);
-        Game.modes.set4WCols(start);
+        if (!Game.placementMode) {
+            Game.modes.diggerGarbageSet(start);
+            Game.modes.set4WCols(start);
+        }
         if (Game.settings.game.preserveARR) Game.controls.startArr("current");
         if (Game.started) this.startGravity();
-        if (start == true && Game.settings.game.readysetgo) Game.movement.startCountdown();
+        if (!Game.placementMode && start && Game.settings.game.readysetgo) Game.movement.startCountdown();
     }
 
     spawnOverlay() {
         Game.board.MinoToNone("NP");
         const next = Game.bag.getFirstN(1)[0];
-        const x = next.name == "o" ? 4 : 3;
-        const y = next.name == "o" ? 21 : next.name == "i" ? 19 : 20;
-        Game.board.pieceToCoords(next.shape0, [x, y]).forEach(([x, y]) => Game.board.addValue([x, y], "NP"));
+        const pose = spawnPose(next, Game.settings.game.kicktable);
+        const coords = Game.placementMode ? pose.coords : Game.board.pieceToCoords(next.shape0, pose.location);
+        coords.forEach(([x, y]) => Game.board.addValue([x, y], "NP"));
     }
 
     setShadow() {
@@ -83,6 +86,7 @@ export class Mechanics {
 
     startGravity() {
         if (Game.gravityTimer) Game.gravityTimer.stopAuto()
+        if (Game.placementMode) return;
         if (Game.settings.game.gravitySpeed > 1000) return;
         if (Game.settings.game.gravitySpeed == 0) {
             Game.movement.movePieceDown(true);
@@ -128,6 +132,14 @@ export class Mechanics {
 
     switchHold() {
         if (Game.hold.occured || !Game.settings.game.allowHold) return;
+        if (Game.placementMode) {
+            const incoming = Game.hold.piece ?? Game.bag.getFirstN(1)[0];
+            const { coords } = spawnPose(incoming, Game.settings.game.kicktable);
+            if (!cellsFit(coords, (x, y) => Game.board.checkMino([x, y], "S"))) {
+                Game.endGame("Blockout");
+                return;
+            }
+        }
         this.locking.clearLockDelay();
         Game.board.MinoToNone("A");
         this.isTspin = false;
@@ -145,7 +157,7 @@ export class Mechanics {
             Game.endGame("Blockout");
             return;
         }
-        if (!Game.settings.game.infiniteHold) Game.hold.occured = true;
+        if (Game.placementMode || !Game.settings.game.infiniteHold) Game.hold.occured = true;
         Game.sounds.playSound("hold");
         Game.renderer.renderDanger();
         this.startGravity();

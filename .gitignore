@@ -2,3 +2,4 @@
 Cargo.lock
 *.d.ts
 jsconfig.json
+.DS_Store

@@ -1,4 +1,5 @@
 import { Game } from "../main.js";
+import { BOARD_HEIGHT, BOARD_WIDTH, fullRows, shapeCells } from "./piece-rules.js";
 
 export class Board {
     /**
@@ -44,7 +45,7 @@ export class Board {
     }
 
     pieceToCoords(arr, [dx, dy] = [0, 0]) {
-        return this.getCoords(arr.toReversed(), c => c == 1, [dx, dy]);
+        return shapeCells(arr, [dx, dy]);
     }
 
     setCoordEmpty([x, y]) {
@@ -52,17 +53,11 @@ export class Board {
     }
 
     resetBoard() {
-        this.boardState = [...Array(40)].map(() => [...Array(10)].map(() => ""));
+        this.boardState = Array.from({ length: BOARD_HEIGHT }, () => Array(BOARD_WIDTH).fill(""));
     }
 
     getFullRows() {
-        const rows = this.getMinos("S")
-            .map(coord => coord[1])
-            .reduce((prev, curr) => ((prev[curr] = ++prev[curr] || 1), prev), {});
-        return Object.keys(rows)
-            .filter(key => rows[key] >= 10)
-            .map(row => +row)
-            .toReversed();
+        return fullRows(this.boardState, cell => cell.split(" ").includes("S"));
     }
 
     getCoords(array, filter, [dx, dy]) {

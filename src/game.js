@@ -22,10 +22,14 @@ import { PixiRender } from "./display/pixirender.js";
 import { Animations } from "./display/animations.js";
 import { Replay } from "./features/replays.js";
 import { Garbage } from "./mechanics/garbage.js";
+import { PLACEMENT_PREVIEW_COUNT } from "./mechanics/piece-rules.js";
+import { DEFAULT_PLACEMENT_RANDOMISER, validateRandomiser } from "./mechanics/piece-bag.js";
 
 export class GameClass {
     started;
     ended;
+    endReason = null;
+    placementMode = false;
     gameTimer = false; // is timer running
     survivalTimer = 0; // id of timeout
     gravityTimer = null;
@@ -36,6 +40,10 @@ export class GameClass {
     elementReason = document.getElementById("reason");
     elementResult = document.getElementById("result");
     elementGameEndTitle = document.getElementById("gameEndTitle");
+
+    get previewCount() {
+        return this.placementMode ? PLACEMENT_PREVIEW_COUNT : this.settings.game.nextPieces;
+    }
 
     async init() {
         this.boardeffects = new BoardEffects();
@@ -83,12 +91,15 @@ export class GameClass {
         this.versionChecker();
     }
 
-    startGame(seed = undefined) {
+    startGame(seed = undefined, placementMode = false, randomiser = placementMode ? DEFAULT_PLACEMENT_RANDOMISER : undefined) {
+        if (randomiser !== undefined) validateRandomiser(randomiser);
         this.menuactions.loadSettings();
         this.modes.loadModes();
-        this.resetState(seed);
+        this.placementMode = placementMode;
+        if (this.placementMode) document.getElementById("nofocus").style.display = "none";
+        this.resetState(seed, randomiser);
         this.renderer.renderStyles();
-        if (this.settings.game.gamemode === 'puzzle') {
+        if (!this.placementMode && this.settings.game.gamemode === 'puzzle') {
             this.puzzle.startNewPuzzle();
         } else {
             this.mechanics.spawnPiece(this.bag.cycleNext(true), true);
@@ -108,9 +119,10 @@ export class GameClass {
     }
 
     endGame(top, bottom = "Better luck next time") {
-        if (this.ended) return;
+        if (this.ended || top == undefined) return;
+        this.endReason = top;
         const dead = ["Lockout", "Topout", "Blockout"].includes(top); // survival mode end instead of lose
-        if (this.settings.game.gamemode == 'survival' && dead) {
+        if (!this.placementMode && this.settings.game.gamemode == 'survival' && dead) {
             this.ended = true;
             return;
         }
@@ -118,8 +130,6 @@ export class GameClass {
         if (top == "Topout" || top == "Blockout" || top == "Lockout") {
             this.sounds.playSound("topout");
             this.sounds.playSound("failure");
-        } else if (top == undefined) {
-            return;
         } else {
             this.sounds.playSound("finish");
         }
@@ -134,7 +144,7 @@ export class GameClass {
 
         this.ended = true;
         this.replay.stop();
-        this.modals.openModal("gameEnd");
+        if (!this.placementMode) this.modals.openModal("gameEnd");
         this.stopGameTimers()
         this.elementReason.textContent = top;
         this.elementResult.textContent = bottom;
@@ -152,7 +162,7 @@ export class GameClass {
         }
     }
 
-    resetState(seed = undefined) {
+    resetState(seed = undefined, randomiser) {
         this.boardeffects.hasPace = true;
         this.boardeffects.paceCooldown = 0;
         this.pixi.boardAlpha = 1;
@@ -160,18 +170,23 @@ export class GameClass {
         this.renderer.inDanger = false;
         this.started = false;
         this.ended = false;
+        this.endReason = null;
 
         this.board.resetBoard();
+        this.mechanics.locking.clearDelay?.stopAuto();
         this.mechanics.locking.clearLockDelay();
         this.controls.resetMovements();
+        this.controls.keyDownQueue = [];
+        this.controls.keyUpQueue = [];
         this.boardeffects.toggleRainbow(false);
         this.renderer.renderDanger();
         this.particles.clearParticles();
         this.renderer.clearHold();
         this.stopGameTimers();
+        this.gravityTimer = null;
         this.animations.resetActionTexts();
 
-        this.bag = new Bag(seed);
+        this.bag = new Bag(seed, randomiser);
         this.mechanics = new Mechanics();
         this.garbage = new Garbage();
         this.falling = new Falling();
@@ -183,7 +198,7 @@ export class GameClass {
         // keep this.puzzle
 
         this.renderer.renderSidebar();
-        this.modes.checkFinished();
+        if (!this.placementMode) this.modes.checkFinished();
         this.stats.updateStats(1);
         this.pixi.updateAlpha(1);
         this.boardeffects.rainbowBoard();

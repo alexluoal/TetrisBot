@@ -24,7 +24,7 @@ export class Renderer {
     updateNext() {
         this.nextQueueGrid = [...Array(15)].map(() => [...Array(4)].map(() => ""));
 
-        const next5 = Game.bag.getFirstN(Game.settings.game.nextPieces);
+        const next5 = Game.bag.getFirstN(Game.previewCount);
         next5.forEach((piece, idx) => {
             let [dx, dy] = [0, 3 * (4 - idx)];
             if (piece.name == "o") [dx, dy] = [dx + 1, dy + 1]; // shift o piece

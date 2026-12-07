@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "weights": {
+    "height": 2,
+    "balance": 3,
+    "roughness": 2,
+    "holes": 10.694686858027078,
+    "center": 8
+  },
+  "config": {
+    "agent": "beam",
+    "targetHeight": 4,
+    "maxPieces": 30,
+    "depth": 2,
+    "beamWidth": 10,
+    "randomiser": "14-bag",
+    "populationSize": 6,
+    "generations": 5,
+    "games": 12,
+    "validationGames": 30,
+    "eliteCount": 2,
+    "mutationRate": 0.2,
+    "mutationStdDev": 0.5,
+    "gaSeed": 467
+  },
+  "training": {
+    "seeds": [
+      7848869,
+      919438816,
+      1863340347,
+      407187828,
+      1722925854,
+      545332030,
+      2082706461,
+      64043927,
+      496973942,
+      1077140011,
+      205020667,
+      1218580481
+    ],
+    "manual": {
+      "fitness": 14.902777777777779,
+      "progress": 0.9618055555555557,
+      "successes": 1,
+      "topOuts": 0,
+      "games": 12
+    },
+    "learned": {
+      "fitness": 16.680555555555554,
+      "progress": 0.9756944444444445,
+      "successes": 1,
+      "topOuts": 0,
+      "games": 12
+    }
+  },
+  "validation": {
+    "seeds": [
+      460614589,
+      2018333535,
+      480034733,
+      1995179399,
+      23011088,
+      200299556,
+      1327762843,
+      1207526324,
+      1174463318,
+      1682786049,
+      225494553,
+      1725798963,
+      1589034759,
+      800560421,
+      1033947292,
+      114465120,
+      1817407775,
+      1512563144,
+      1884831669,
+      834583986,
+      1637354145,
+      1155662357,
+      1375130631,
+      601506203,
+      1309227392,
+      1067330182,
+      687465483,
+      770351921,
+      125828484,
+      1675421940
+    ],
+    "manual": {
+      "fitness": 8.866666666666665,
+      "progress": 0.9749999999999998,
+      "successes": 0,
+      "topOuts": 0,
+      "games": 30
+    },
+    "learned": {
+      "fitness": 9.92222222222222,
+      "progress": 0.9777777777777776,
+      "successes": 0,
+      "topOuts": 0,
+      "games": 30
+    }
+  },
+  "history": [
+    {
+      "generation": 1,
+      "bestFitness": 14.902777777777779,
+      "meanFitness": -81.1412037037037,
+      "successes": 1,
+      "uniqueEvaluated": 6
+    },
+    {
+      "generation": 2,
+      "bestFitness": 14.902777777777779,
+      "meanFitness": -35.95601851851852,
+      "successes": 1,
+      "uniqueEvaluated": 8
+    },
+    {
+      "generation": 3,
+      "bestFitness": 14.902777777777779,
+      "meanFitness": 10.641203703703704,
+      "successes": 1,
+      "uniqueEvaluated": 12
+    },
+    {
+      "generation": 4,
+      "bestFitness": 15.708333333333334,
+      "meanFitness": 14.631944444444448,
+      "successes": 1,
+      "uniqueEvaluated": 15
+    },
+    {
+      "generation": 5,
+      "bestFitness": 16.680555555555554,
+      "meanFitness": 15.451388888888891,
+      "successes": 1,
+      "uniqueEvaluated": 19
+    }
+  ]
+}

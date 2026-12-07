@@ -1,8 +1,13 @@
 import { spinChecks } from "../data/data.js";
 import { Game } from "../main.js";
+import { findRotation, hardDropDistance } from "../mechanics/piece-rules.js";
 
 export class Movement {
     startTimers() {
+        if (Game.placementMode) {
+            Game.started = true;
+            return;
+        }
         Game.zenith.startZenithMode();
         Game.grandmaster.startGrandmasterTimer();
         if (Game.zenith.tickPass == 0 && Game.settings.game.gamemode == "zenith") Game.renderer.renderTimeLeft("FLOOR 1")
@@ -70,17 +75,16 @@ export class Movement {
     }
 
     rotate(type) {
-        if (Game.falling.piece.name == "o") return;
-        const newRotation = Game.falling.getRotateState(type);
-        const kickdata = Game.falling.getKickData(newRotation);
-        const rotatingCoords = Game.falling.getNewCoords(newRotation);
-        const change = kickdata.find(([dx, dy]) =>
-            !this.checkCollision(rotatingCoords.map(c => [c[0] + dx, c[1] + dy]), "ROTATE"));
-        if (!change) return;
+        const { piece, location, rotation } = Game.falling;
+        const change = { CW: 1, CCW: -1, 180: 2 }[type];
+        const result = findRotation(piece, location, rotation, change, Game.settings.game.kicktable,
+            (x, y) => Game.board.checkMino([x, y], "S"));
+        if (!result) return;
+        const { rotation: newRotation, coords, offset } = result;
         Game.board.MinoToNone("A");
-        Game.board.addMinos("A " + Game.falling.piece.name, rotatingCoords, change);
-        Game.falling.updateLocation(change);
-        Game.mechanics.isTspin = this.checkTspin(newRotation, Game.falling.location, change);
+        Game.board.addMinos("A " + piece.name, coords, [0, 0]);
+        Game.falling.updateLocation(offset);
+        Game.mechanics.isTspin = this.checkTspin(newRotation, Game.falling.location, offset);
         Game.mechanics.isAllspin = this.checkAllspin(Game.board.getMinos("A"));
         Game.falling.rotation = newRotation;
         Game.mechanics.locking.incrementLock();
@@ -140,8 +144,8 @@ export class Movement {
 
     harddrop() {
         const minos = Game.board.getMinos("A");
-        let amount = 0;
-        while (!this.checkCollision(minos.map(([x, y]) => [x, y - amount]), "DOWN")) amount++;
+        if (minos.length === 0) return;
+        const amount = hardDropDistance(minos, (x, y) => Game.board.checkMino([x, y], "S"));
         if (amount > 0) {
             Game.mechanics.isTspin = false;
             Game.mechanics.isAllspin = false;

@@ -70,6 +70,7 @@ export class Controls {
             else if (key == "rightKey") this.startDas("RIGHT", curTime);
             else if (key == "leftKey") this.startDas("LEFT", curTime);
             else if (key == "sdKey") this.startArrSD();
+            else if (key == "stepDownKey") Game.movement.movePieceDown(false);
         });
         this.keyDownQueue = [];
         this.keyUpQueue.forEach(key => {
